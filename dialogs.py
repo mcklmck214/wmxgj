@@ -1291,89 +1291,6 @@ class AboutWindow(tk.Toplevel):
 
 
 # --------------------------------------------------------------------------- #
-# 工具箱
-# --------------------------------------------------------------------------- #
-class ToolboxWindow(tk.Toplevel):
-    TOOLS = (
-        ("download_tool", "Plain Craft Launcher 2.exe"),
-        ("uninstall_tool", "geek.exe"),
-    )
-
-    def __init__(self, parent, app):
-        super().__init__(parent)
-        self.app = app
-
-        self.title(self.app.lang("toolbox"))
-        self.configure(bg=BG_PANEL)
-        self.resizable(False, False)
-        try:
-            self.attributes("-topmost", True)
-        except tk.TclError:
-            pass
-
-        body = tk.Frame(self, bg=BG_PANEL)
-        body.pack(fill="both", expand=True, padx=16, pady=14)
-
-        for key, exe in self.TOOLS:
-            make_button(body, self.app.lang(key),
-                        lambda e=exe: self._launch(e)).pack(fill="x", pady=3)
-
-        btns = tk.Frame(body, bg=BG_PANEL)
-        btns.pack(fill="x", pady=(10, 0))
-        make_button(btns, self.app.lang("close"), self.destroy, primary=True).pack(side="right")
-
-        self.bind("<Escape>", lambda e: self.destroy())
-        self.protocol("WM_DELETE_WINDOW", self.destroy)
-
-        center_window(self, parent)
-
-    def _find_tool(self, exe):
-        """工具位置：优先程序目录下的 toolbox/，兼容旧版直接放在程序目录。"""
-        for here in (app_dir(), resource_dir()):
-            for folder in (os.path.join(here, "toolbox"), here):
-                path = os.path.join(folder, exe)
-                if os.path.exists(path):
-                    return path
-        return None
-
-    def _launch(self, exe):
-        path = self._find_tool(exe)
-        if path is None:
-            messagebox.showwarning(
-                self.app.lang("toolbox"),
-                self.app.lang("tool_not_found", exe=exe),
-                parent=self)
-            return
-        here = os.path.dirname(path)
-        try:
-            subprocess.Popen([path], cwd=here)
-        except OSError as exc:
-            # 740 = ERROR_ELEVATION_REQUIRED，geek 等工具需要管理员权限
-            if sys.platform.startswith("win") and getattr(exc, "winerror", None) == 740:
-                self._launch_elevated(path, here)
-            else:
-                messagebox.showwarning(self.app.lang("toolbox"),
-                                       self.app.lang("launch_failed", exc=exc), parent=self)
-
-    def _launch_elevated(self, path, workdir):
-        try:
-            import ctypes
-            rc = ctypes.windll.shell32.ShellExecuteW(
-                None, "runas", path, None, workdir, 1)
-        except Exception as exc:
-            messagebox.showwarning(self.app.lang("toolbox"),
-                                   self.app.lang("elevate_failed", exc=exc), parent=self)
-            return
-        if rc <= 32:
-            if rc == 1223:
-                messagebox.showinfo(self.app.lang("toolbox"), self.app.lang("elevate_cancelled"), parent=self)
-            else:
-                messagebox.showwarning(
-                    self.app.lang("toolbox"),
-                    self.app.lang("elevate_failed", exc=f"error code {rc}"), parent=self)
-
-
-# --------------------------------------------------------------------------- #
 # 任务设置窗口（Beta 0.9，取代自动隐藏设置）
 # --------------------------------------------------------------------------- #
 class TaskSettingsWindow(tk.Toplevel):
@@ -2070,7 +1987,6 @@ class SettingsWindow(tk.Toplevel):
         self.save_dir_label.pack(side="left", fill="x", expand=True, padx=(6, 6))
         make_button(row3, self.app.lang("choose_folder"), self._choose_save_dir).pack(side="right")
 
-        make_button(body, self.app.lang("toolbox"), self._open_toolbox).pack(fill="x", pady=3)
         make_button(body, self.app.lang("about"), self._open_about).pack(fill="x", pady=3)
         make_button(body, self.app.lang("clear_all"), self._clear_all).pack(fill="x", pady=3)
         make_button(body, self.app.lang("close_app"), self._close_app).pack(fill="x", pady=3)
@@ -2240,9 +2156,6 @@ class SettingsWindow(tk.Toplevel):
 
     def _open_about(self):
         self.app.open_about()
-
-    def _open_toolbox(self):
-        self.app.open_toolbox()
 
     def _clear_all(self):
         if not messagebox.askyesno(

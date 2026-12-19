@@ -299,7 +299,7 @@ BILI_URL = "https://space.bilibili.com/2061499488"
 AFDIAN_URL = "https://ifdian.net/a/wmxgj"
 QQ_FEEDBACK = ("823223052", "https://qm.qq.com/q/livvSfQFfG", "无名小工具反馈群")
 QQ_CHAT = ("684287871", "https://qm.qq.com/q/1Q95hMYAxG", "无名小工具交流群")
-GITHUB_URL = "https://github.com/mcklmck214/desktop-countdown"
+GITHUB_URL = "https://github.com/mcklmck214/wmxgj"
 
 WEEKDAY_CN = ("一", "二", "三", "四", "五", "六", "日")
 

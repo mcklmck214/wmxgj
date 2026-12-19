@@ -1,6 +1,6 @@
 # 名無しウィジェット（Desktop Countdown）
 
-[![Version](https://img.shields.io/github/v/release/mcklmck214/desktop-countdown?label=Version&color=blue)](https://github.com/mcklmck214/desktop-countdown/releases)
+[![Version](https://img.shields.io/github/v/release/mcklmck214/wmxgj?label=Version&color=blue)](https://github.com/mcklmck214/wmxgj/releases)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-lightgrey.svg)](#システム互換性)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Bilibili](https://img.shields.io/badge/Bilibili-%E5%9B%9B%E5%A4%A9%E4%B8%8D%E6%99%9A-00A1D6.svg)](https://space.bilibili.com/2061499488)
@@ -12,7 +12,7 @@
 
 > 現在のバージョン：**Beta 0.9**
 >
-> 製品ページ：<https://mcklmck214.github.io/desktop-countdown/>
+> 製品ページ：<https://mcklmck214.github.io/wmxgj/>
 
 ## 機能
 
@@ -22,11 +22,10 @@
 - **自動並べ替え**：残り日数の昇順で並び、期限切れは一番下へ
 - **段階別カラー**：今日 / 3 日以内 / 7 日以内 / 30 日以内 / 365 日以内 / 1000 日以内をそれぞれ色分け、カスタマイズ可能
 - **枠なしフローティングウィンドウ**：半透明プレート + システムシャドウ + Windows 11 の角丸。ダーク/ライトテーマ切替、ドラッグとロックに対応
-- **システムトレイ**：表示/非表示、ロック、設定、使い方ガイド、ツールボックス、このアプリについて、ログ書き出し
+- **システムトレイ**：表示/非表示、ロック、設定、使い方ガイド、このアプリについて、ログ書き出し
 - **右クリックメニュー**：メイン画面から追加・設定・ロック・非表示が可能
 - **ダブルクリックで編集**：名前・日時・色を変更
 - **ポータブルモード**：実行ファイルと同じ場所に `portable.txt` を置くと、保存先がユーザーホームではなくプログラムフォルダになります
-- **ツールボックス**：`toolbox/` フォルダの `Plain Craft Launcher 2.exe` と `geek.exe` をワンクリック起動（後者は UAC で自動昇格）
 - **タスク設定**：指定プログラムの実行中に、非表示 / 表示 / ロック / 解除 / 移動 / ぼかし / 終了の 7 アクションを実行。対象項目を個別に選択でき、終了後に自動復元
 - **上部の時計バー**：表示/非表示、専用のフォントサイズと色。ロックマーク 5 位置、ロック時のぼかし、期限後の自動削除
 - **ダーク / ライトテーマ**：角丸ボタン、スライダー、スライドスイッチ、セグメント選択。切り替えは即時反映
@@ -44,7 +43,7 @@
 
 ### 設定
 
-常に最前面、スタートアップ、ポータブルモード、言語、ダークモード、上部時計、ロックマーク、ロック時のぼかし、期限後の自動削除、文字色とサイズ、保存先、ツールボックス、このアプリについて、タスク設定。
+常に最前面、スタートアップ、ポータブルモード、言語、ダークモード、上部時計、ロックマーク、ロック時のぼかし、期限後の自動削除、文字色とサイズ、保存先、このアプリについて、タスク設定。
 
 ![設定](docs/screenshots/i18n/ja/settings.png)
 
@@ -53,19 +52,6 @@
 トレイアイコンを左クリックでメイン画面の表示/非表示、右クリックでフルメニューを開きます。
 
 ![右クリックメニュー](docs/screenshots/i18n/ja/tray-menu.png)
-
-### ツールボックス
-
-ダウンロードツール（Plain Craft Launcher 2）とアンインストールツール（Geek Uninstaller）をワンクリック起動。後者は UAC で自動昇格します。
-
-| プログラム | バージョン | 作者 | 説明 | ホームページ |
-| --- | --- | --- | --- | --- |
-| Plain Craft Launcher 2（PCL2） | 2.99.0.1 | 龙腾猫跃（LTCat） | Minecraft Java 版ランチャー、MIT オープンソース、無料 | <https://github.com/Meloong-Git/PCL> |
-| Geek Uninstaller | 1.5.3.170 | Thomas Koen | 軽量アンインストーラー、個人利用は無料 | <https://geekuninstaller.com> |
-
-> いずれも第三者製ソフトウェアで、著作権は各作者に帰属します。ツールボックスは起動ショートカットのみを提供し、自由に差し替え・削除できます。
-
-![ツールボックス](docs/screenshots/i18n/ja/toolbox.png)
 
 ### このアプリについて
 
@@ -109,7 +95,7 @@ Linux では `-transparentcolor` による背景抜きができないため、�
 
 | チャネル | リンク | コード |
 | --- | --- | --- |
-| GitHub Releases（推奨） | <https://github.com/mcklmck214/desktop-countdown/releases> | 不要 |
+| GitHub Releases（推奨） | <https://github.com/mcklmck214/wmxgj/releases> | 不要 |
 | 藍奏雲 | <https://wwbjl.lanzout.com/b01i60gmid> | `stbw` |
 | EdgeCOS | <https://user.edgecos.com/s/NCxRhxJx> | 不要 |
 | 123 パン | <https://1845990486.share.123pan.cn/123pan/APOqTd-sZLFh> | 不要 |
@@ -159,7 +145,6 @@ settings.ini       調整可能な数値（フォント範囲、透明度、吸�
 pic/              画像リソース（トレイアイコン image.png）
 song/             音楽リソース
 html/             HTML リソース
-toolbox/          ツールボックスのプログラム（Plain Craft Launcher 2.exe、geek.exe）
 requirements.txt  実行依存（pystray、Pillow）
 OLD_FILES/        過去バージョンのソースとビルド（アーカイブのみ、実行には不使用）
 ```

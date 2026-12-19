@@ -1,6 +1,6 @@
 # Desktop Countdown
 
-[![Version](https://img.shields.io/github/v/release/mcklmck214/desktop-countdown?label=Version&color=blue)](https://github.com/mcklmck214/desktop-countdown/releases)
+[![Version](https://img.shields.io/github/v/release/mcklmck214/wmxgj?label=Version&color=blue)](https://github.com/mcklmck214/wmxgj/releases)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-lightgrey.svg)](#system-compatibility)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Bilibili](https://img.shields.io/badge/Bilibili-%E5%9B%9B%E5%A4%A9%E4%B8%8D%E6%99%9A-00A1D6.svg)](https://space.bilibili.com/2061499488)
@@ -12,7 +12,7 @@ A transparent countdown widget that stays in the corner of your desktop: a frame
 
 > Current version: **Beta 0.9**
 >
-> Product page: <https://mcklmck214.github.io/desktop-countdown/>
+> Product page: <https://mcklmck214.github.io/wmxgj/>
 
 ## Features
 
@@ -22,11 +22,10 @@ A transparent countdown widget that stays in the corner of your desktop: a frame
 - **Automatic sorting**: items are sorted by remaining days in ascending order, expired ones sink to the bottom
 - **Tiered colors**: today / within 3 days / within 7 days / within 30 days / within 365 days / within 1000 days, each with its own color, customizable
 - **Frameless floating window**: translucent plate + system shadow + Windows 11 rounded corners; dark/light themes, draggable and lockable
-- **System tray**: show/hide, lock, settings, guide, toolbox, about, export log
+- **System tray**: show/hide, lock, settings, guide, about, export log
 - **Right-click menu**: add, settings, lock and hide directly from the main window
 - **Double-click to edit**: change name, time and color of an item
 - **Portable mode**: place a `portable.txt` next to the executable and saves go to the program folder instead of your home directory
-- **Toolbox**: launch `Plain Craft Launcher 2.exe` and `geek.exe` from the `toolbox/` folder (the latter auto-elevates via UAC)
 - **Task rules**: run 7 actions while selected programs are running — hide / show / lock / unlock / move / fade / quit — with per-item targets and automatic restore
 - **Top clock bar**: show/hide, separate font size and color; 5 lock-mark positions, lock fade and auto-delete after expiry
 - **Dark / light themes**: rounded buttons, sliders, slide switches and segmented selectors, applied instantly
@@ -44,7 +43,7 @@ Six tiers of remaining days are color-coded automatically; items are sorted by d
 
 ### Settings
 
-Always on top, run at startup, portable mode, language, dark mode, top clock, lock mark, lock fade, auto-delete, text color and size, save location, toolbox, about, task settings.
+Always on top, run at startup, portable mode, language, dark mode, top clock, lock mark, lock fade, auto-delete, text color and size, save location, about, task settings.
 
 ![Settings](docs/screenshots/i18n/en/settings.png)
 
@@ -53,19 +52,6 @@ Always on top, run at startup, portable mode, language, dark mode, top clock, lo
 Left-click the tray icon to show/hide the main window; right-click opens the full menu.
 
 ![Context menu](docs/screenshots/i18n/en/tray-menu.png)
-
-### Toolbox
-
-Launch the download tool (Plain Craft Launcher 2) and the uninstall tool (Geek Uninstaller) in one click; both live in `toolbox/`, and the latter auto-elevates via UAC.
-
-| Program | Version | Author | Notes | Homepage |
-| --- | --- | --- | --- | --- |
-| Plain Craft Launcher 2 (PCL2) | 2.99.0.1 | 龙腾猫跃 (LTCat) | Minecraft Java launcher, MIT open source, free | <https://github.com/Meloong-Git/PCL> |
-| Geek Uninstaller | 1.5.3.170 | Thomas Koen | Lightweight uninstaller, free for personal use | <https://geekuninstaller.com> |
-
-> Both are third-party programs and remain the property of their authors. The toolbox only provides shortcuts; you may replace or remove them.
-
-![Toolbox](docs/screenshots/i18n/en/toolbox.png)
 
 ### About
 
@@ -109,7 +95,7 @@ On Linux there is no `-transparentcolor` keying; the window is shown with a tran
 
 | Channel | Link | Code |
 | --- | --- | --- |
-| GitHub Releases (recommended) | <https://github.com/mcklmck214/desktop-countdown/releases> | none |
+| GitHub Releases (recommended) | <https://github.com/mcklmck214/wmxgj/releases> | none |
 | Lanzou Cloud | <https://wwbjl.lanzout.com/b01i60gmid> | `stbw` |
 | EdgeCOS | <https://user.edgecos.com/s/NCxRhxJx> | none |
 | 123 Pan | <https://1845990486.share.123pan.cn/123pan/APOqTd-sZLFh> | none |
@@ -159,7 +145,6 @@ settings.ini      Tunable values (font ranges, opacity, snap distance, task chec
 pic/              Image assets (tray icon image.png)
 song/             Music assets
 html/             HTML assets
-toolbox/          Toolbox programs (Plain Craft Launcher 2.exe, geek.exe)
 requirements.txt  Runtime dependencies (pystray, Pillow)
 OLD_FILES/        Historical sources and builds (archive only, not used at runtime)
 ```

@@ -31,7 +31,7 @@ from config import (
 from i18n import LanguageManager
 from dialogs import (
     NameItemDialog, TimeItemDialog, AddItemDialog, SettingsWindow,
-    AboutWindow, TextSettingsWindow, GuideWindow, ToolboxWindow,
+    AboutWindow, TextSettingsWindow, GuideWindow,
 )
 from utils import (
     app_dir, resource_dir, today, item_remaining,
@@ -96,7 +96,6 @@ class CountdownApp:
         self.about_win = None
         self.text_settings_win = None
         self.guide_win = None
-        self.toolbox_win = None
         self.right_menu = None
         self.tray_icon = None
         self._tray_queue = queue.Queue()
@@ -311,7 +310,6 @@ class CountdownApp:
         m.add_cascade(label=self.lang("window_position"), menu=pos_menu)
         m.add_command(label=self.lang("settings"), command=self.open_settings)
         m.add_command(label=self.lang("guide"), command=self.open_guide)
-        m.add_command(label=self.lang("toolbox"), command=self.open_toolbox)
         m.add_command(label=self.lang("about"), command=self.open_about)
         m.add_separator()
         m.add_command(label=self.lang("lock"), command=self._toggle_lock)
@@ -929,7 +927,6 @@ class CountdownApp:
                              checked=lambda it: bool(self.cfg.get("topmost", True))),
             pystray.MenuItem(self.lang("settings"), self._tray_settings),
             pystray.MenuItem(self.lang("guide"), self._tray_guide),
-            pystray.MenuItem(self.lang("toolbox"), self._tray_toolbox),
             pystray.MenuItem(self.lang("about"), self._tray_about),
             pystray.MenuItem(self.lang("export_log"), self._tray_export_log),
             pystray.Menu.SEPARATOR,
@@ -991,9 +988,6 @@ class CountdownApp:
 
     def _tray_guide(self, icon=None, item=None):
         self._tray_queue.put(self.open_guide)
-
-    def _tray_toolbox(self, icon=None, item=None):
-        self._tray_queue.put(self.open_toolbox)
 
     def _tray_about(self, icon=None, item=None):
         self._tray_queue.put(self.open_about)
@@ -1298,13 +1292,6 @@ class CountdownApp:
             self.guide_win.focus_force()
             return
         self.guide_win = GuideWindow(self.root, self)
-
-    def open_toolbox(self):
-        if self.toolbox_win is not None and self.toolbox_win.winfo_exists():
-            self.toolbox_win.lift()
-            self.toolbox_win.focus_force()
-            return
-        self.toolbox_win = ToolboxWindow(self.root, self)
 
     def export_log(self, parent=None):
         """把当前日志复制到用户指定位置（Beta 0.8）。"""

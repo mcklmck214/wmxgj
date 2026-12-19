@@ -1,6 +1,6 @@
 # 无名小工具（Desktop Countdown）
 
-[![Version](https://img.shields.io/github/v/release/mcklmck214/desktop-countdown?label=Version&color=blue)](https://github.com/mcklmck214/desktop-countdown/releases)
+[![Version](https://img.shields.io/github/v/release/mcklmck214/wmxgj?label=Version&color=blue)](https://github.com/mcklmck214/wmxgj/releases)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-lightgrey.svg)](#系统兼容性)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Bilibili](https://img.shields.io/badge/Bilibili-%E5%9B%9B%E5%A4%A9%E4%B8%8D%E6%99%9A-00A1D6.svg)](https://space.bilibili.com/2061499488)
@@ -12,7 +12,7 @@
 
 > 当前版本：**Beta 0.9**
 >
-> 产品介绍页：<https://mcklmck214.github.io/desktop-countdown/>
+> 产品介绍页：<https://mcklmck214.github.io/wmxgj/>
 
 ## 功能
 
@@ -22,11 +22,10 @@
 - **自动排序**：条目按剩余天数升序排列，已过期的沉到底部
 - **分档计时色**：今天 / 3 天内 / 7 天内 / 30 天内 / 365 天内 / 1000 天内各用一种颜色，支持自定义
 - **无边框悬浮窗**：半透明底板 + 系统阴影 + Windows 11 圆角，支持深色 / 浅色主题，可拖动、可锁定
-- **系统托盘**：隐藏 / 显示、锁定、设置、使用引导、工具箱、关于、导出日志
+- **系统托盘**：隐藏 / 显示、锁定、设置、使用引导、关于、导出日志
 - **右键菜单**：主页右键即可新增、设置、锁定、隐藏
 - **双击编辑**：双击条目修改名称、时间、颜色
 - **便携模式**：程序目录放一个 `portable.txt`，存档就写到程序目录，不碰用户主目录
-- **工具箱**：一键启动 `toolbox/` 目录下的 `Plain Craft Launcher 2.exe` 与 `geek.exe`（后者自动提权）
 - **任务设置**：指定程序运行时执行隐藏、显示、锁定、解锁、移动、虚化、退出 7 种动作，可勾选作用条目，程序退出后自动还原
 - **顶部时间栏**：显示 / 隐藏、独立字号与颜色；锁标 5 个位置、锁定虚化、到期自动删除
 - **深色 / 浅色主题**：圆角按钮、滑动条、滑动开关与分段选择，切换即时生效
@@ -44,7 +43,7 @@
 
 ### 设置窗口
 
-最顶置、开机自启动、便携模式、语言、深色模式、顶部时间、锁标位置、锁定虚化、到期自动删除、文字颜色与大小、存档位置、工具箱、关于、任务设置。
+最顶置、开机自启动、便携模式、语言、深色模式、顶部时间、锁标位置、锁定虚化、到期自动删除、文字颜色与大小、存档位置、关于、任务设置。
 
 ![设置窗口](docs/screenshots/settings.png)
 
@@ -53,19 +52,6 @@
 左键托盘图标显示 / 隐藏主界面，右键打开完整菜单。
 
 ![托盘菜单](docs/screenshots/tray-menu.png)
-
-### 工具箱
-
-一键启动下载工具（Plain Craft Launcher 2）与卸载工具（Geek Uninstaller），两者放在 `toolbox/` 目录，后者自动 UAC 提权。
-
-| 程序 | 版本 | 作者 | 说明 | 主页 |
-| --- | --- | --- | --- | --- |
-| Plain Craft Launcher 2（PCL2） | 2.99.0.1 | 龙腾猫跃（LTCat） | Minecraft Java 版启动器，MIT 开源、免费 | <https://github.com/Meloong-Git/PCL> |
-| Geek Uninstaller | 1.5.3.170 | Thomas Koen | 轻量卸载工具，个人使用免费 | <https://geekuninstaller.com> |
-
-> 以上为第三方软件，版权归原作者所有；工具箱仅提供快捷启动，可自行替换或删除。
-
-![工具箱](docs/screenshots/toolbox.png)
 
 ### 关于
 
@@ -135,7 +121,7 @@ Linux 下没有 `-transparentcolor` 抠底，窗口以半透明深色底板呈�
 
 | 渠道 | 链接 | 提取码 |
 | --- | --- | --- |
-| GitHub Releases（推荐） | <https://github.com/mcklmck214/desktop-countdown/releases> | 无需 |
+| GitHub Releases（推荐） | <https://github.com/mcklmck214/wmxgj/releases> | 无需 |
 | 蓝奏云 | <https://wwbjl.lanzout.com/b01i60gmid> | `stbw` |
 | EdgeCOS 边缘云 | <https://user.edgecos.com/s/NCxRhxJx> | 无需 |
 | 123 云盘 | <https://1845990486.share.123pan.cn/123pan/APOqTd-sZLFh> | 无需 |
@@ -185,7 +171,6 @@ settings.ini      可修改数值（字号范围、透明度、吸附距离、�
 pic/              图片资源（托盘图标 image.png）
 song/             音乐资源
 html/             HTML 资源
-toolbox/          工具箱程序（Plain Craft Launcher 2.exe、geek.exe）
 requirements.txt  运行依赖（pystray、Pillow）
 OLD_FILES/        历史版本源码与打包产物（仅存档，不参与运行）
 ```
