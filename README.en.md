@@ -99,7 +99,7 @@ On Linux there is no `-transparentcolor` keying; the window is shown with a tran
 | Channel | Link | Code |
 | --- | --- | --- |
 | GitHub Releases (recommended) | <https://github.com/mcklmck214/wmxgj/releases> | none |
-| Lanzou Cloud | <https://wwbjl.lanzout.com/b01i60gmid> | `stbw` |
+| Lanzou Cloud | <https://wwbjl.lanzout.com/b01i6adbab> | `stbw` |
 | EdgeCOS | <https://user.edgecos.com/s/NCxRhxJx> | none |
 | 123 Pan | <https://1845990486.share.123pan.cn/123pan/APOqTd-sZLFh> | none |
 | Quark Pan | <https://pan.quark.cn/s/a979bc4c2900?pwd=nbM1> | `nbM1` |
