@@ -10,7 +10,7 @@
 
 **语言：** **简体中文** | [English](README.en.md) | [日本語](README.ja.md)
 
-> 当前版本：**Beta 0.9**
+> 当前版本：**1.0**
 >
 > 产品介绍页：<https://mcklmck214.github.io/wmxgj/>
 
@@ -28,6 +28,9 @@
 - **便携模式**：程序目录放一个 `portable.txt`，存档就写到程序目录，不碰用户主目录
 - **任务设置**：指定程序运行时执行隐藏、显示、锁定、解锁、移动、虚化、退出 7 种动作，可勾选作用条目，程序退出后自动还原
 - **顶部时间栏**：显示 / 隐藏、独立字号与颜色；锁标 5 个位置、锁定虚化、到期自动删除
+- **单条目文字自定义**：数字部分可换成中文小写 / 大写 / 逐位写法，时间后可附加任意文字
+- **倒计时接续**：条目结束后自动开始下一条目，或按原周期自我循环，支持多条接续链
+- **检查更新**：关于页一键检查新版本，直链下载并自动替换重启
 - **深色 / 浅色主题**：圆角按钮、滑动条、滑动开关与分段选择，切换即时生效
 - **可调数值**：常用数值集中在 `settings.ini`，修改后重启程序生效
 - **单实例检测**：重复启动会提示并退出，不会出现两个窗口抢同一个存档
@@ -66,9 +69,9 @@
 <details>
 <summary>English</summary>
 
-| 主界面 | 托盘菜单 | 工具箱 |
-|---|---|---|
-| ![Main](docs/screenshots/i18n/en/main-window.png) | ![Menu](docs/screenshots/i18n/en/tray-menu.png) | ![Toolbox](docs/screenshots/i18n/en/toolbox.png) |
+| 主界面 | 托盘菜单 |
+|---|---|
+| ![Main](docs/screenshots/i18n/en/main-window.png) | ![Menu](docs/screenshots/i18n/en/tray-menu.png) |
 
 | 设置 | 关于 |
 |---|---|
@@ -79,9 +82,9 @@
 <details>
 <summary>日本語</summary>
 
-| メイン画面 | 右クリックメニュー | ツールボックス |
-|---|---|---|
-| ![メイン](docs/screenshots/i18n/ja/main-window.png) | ![メニュー](docs/screenshots/i18n/ja/tray-menu.png) | ![ツール](docs/screenshots/i18n/ja/toolbox.png) |
+| メイン画面 | 右クリックメニュー |
+|---|---|
+| ![メイン](docs/screenshots/i18n/ja/main-window.png) | ![メニュー](docs/screenshots/i18n/ja/tray-menu.png) |
 
 | 設定 | このアプリについて |
 |---|---|
@@ -99,7 +102,7 @@ Kali Linux（打包版，Xfce 桌面，设置与关于窗口）：
 
 ![Kali](docs/screenshots/linux-kali.png)
 
-NOI Linux（Ubuntu 20.04 内核，只能用 `python3 wmxgj_Beta0_9.py` 源码运行）：
+NOI Linux（Ubuntu 20.04 内核，只能用 `python3 wmxgj.py` 源码运行）：
 
 ![NOI Linux](docs/screenshots/linux-noi.png)
 
@@ -115,7 +118,7 @@ Linux 下没有 `-transparentcolor` 抠底，窗口以半透明深色底板呈�
 | Windows 7 / Vista | Windows 7 已验证（Beta 0.8，Python 3.8 打包，64 位）；Vista 未测试 |
 | Kali Linux | 已验证，打包版 full / lite 均可运行 |
 | Ubuntu 24.04 | 已验证，使用打包版 |
-| NOI Linux（Ubuntu 20.04） | 仅源码运行：打包版依赖较新的 glibc，请用 `python3 wmxgj_Beta0_9.py` |
+| NOI Linux（Ubuntu 20.04） | 仅源码运行：打包版依赖较新的 glibc，请用 `python3 wmxgj.py` |
 
 ## 下载
 
@@ -134,7 +137,7 @@ GitHub Releases 同时提供 `SHA256SUMS.txt`，下载后可与安装包放在�
 
 ```powershell
 # Windows PowerShell
-Get-FileHash .\wmxgj_Beta0_9.exe -Algorithm SHA256
+Get-FileHash .\wmxgj_1.0.exe -Algorithm SHA256
 ```
 
 ```bash
@@ -148,7 +151,7 @@ sha256sum -c SHA256SUMS.txt
 
 ```bash
 pip install -r requirements.txt
-python wmxgj_Beta0_9.py
+python wmxgj.py
 ```
 
 - 依赖 `tkinter`（标准库）、`pystray`、`Pillow`（托盘图标；缺失时自动降级为快捷键操作）
@@ -159,7 +162,7 @@ python wmxgj_Beta0_9.py
 ## 文件结构
 
 ```
-wmxgj_Beta0_9.py  主程序：窗口、菜单、托盘、单实例、核心业务
+wmxgj.py  主程序：窗口、菜单、托盘、单实例、核心业务
 config.py         共享常量：版本、深色/浅色配色、字体探测、圆角按钮与居中
 ui_kit.py         纯 Canvas 圆角控件：按钮、滑动条、滑动开关、分段选择
 dialogs.py        全部 Toplevel 弹窗
@@ -185,6 +188,7 @@ OLD_FILES/        历史版本源码与打包产物（仅存档，不参与运�
 
 | 版本 | 主要内容 |
 | --- | --- |
+| 1.0 | 正式版：关于页检查更新与自动替换、单条目数字文字与数字格式（中文小写/大写/逐位）、时间后文字、倒计时接续（单循环/多循环）、移除工具箱、网页下载动态读取最新 Release |
 | Beta 0.9 | 任务设置（7 种动作）、顶部时间栏、锁标位置、锁定虚化、到期自动删除、快捷窗口位置、深色/浅色主题、圆角控件、settings.ini、日志改名与 SHA256 校验 |
 | Beta 0.8 | 修复「n 天后」倒计时不减与重置基准日、导出日志、进程检测降频、Linux 极简模式与快捷键降级、字体/DPI 适配、模块化拆分、跨平台文件锁、CI 自动构建 |
 | Beta 0.7 | 多语言界面（中/英/日）、设置内语言切换、更新日志扩充、Linux 托盘标题降级 |

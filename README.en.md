@@ -10,7 +10,7 @@
 
 A transparent countdown widget that stays in the corner of your desktop: a frameless little window that keeps an eye on multiple “days left” at once.
 
-> Current version: **Beta 0.9**
+> Current version: **1.0**
 >
 > Product page: <https://mcklmck214.github.io/wmxgj/>
 
@@ -28,6 +28,9 @@ A transparent countdown widget that stays in the corner of your desktop: a frame
 - **Portable mode**: place a `portable.txt` next to the executable and saves go to the program folder instead of your home directory
 - **Task rules**: run 7 actions while selected programs are running — hide / show / lock / unlock / move / fade / quit — with per-item targets and automatic restore
 - **Top clock bar**: show/hide, separate font size and color; 5 lock-mark positions, lock fade and auto-delete after expiry
+- **Per-item text**: replace the day count with Chinese lowercase / uppercase / digit-by-digit styles, and append custom text after the time
+- **Countdown chaining**: automatically start the next item when one ends, or loop the item itself on its own period; multiple chains supported
+- **Check for updates**: check, download and replace to the latest version from the About window
 - **Dark / light themes**: rounded buttons, sliders, slide switches and segmented selectors, applied instantly
 - **Tunable values**: common numbers live in `settings.ini`; restart the app after editing
 - **Single instance**: a second launch shows a notice and exits, so two windows never fight over the same save file
@@ -73,7 +76,7 @@ Kali Linux (packaged build, Xfce desktop, settings and about):
 
 ![Kali](docs/screenshots/linux-kali.png)
 
-NOI Linux (Ubuntu 20.04 kernel; source run only with `python3 wmxgj_Beta0_9.py`):
+NOI Linux (Ubuntu 20.04 kernel; source run only with `python3 wmxgj.py`):
 
 ![NOI Linux](docs/screenshots/linux-noi.png)
 
@@ -89,7 +92,7 @@ On Linux there is no `-transparentcolor` keying; the window is shown with a tran
 | Windows 7 / Vista | Windows 7 verified with Beta 0.8 (Python 3.8 build, 64-bit); Vista untested |
 | Kali Linux | Verified; both full and lite packaged builds run |
 | Ubuntu 24.04 | Verified with the packaged build |
-| NOI Linux (Ubuntu 20.04) | Source only: the packaged build needs a newer glibc, use `python3 wmxgj_Beta0_9.py` |
+| NOI Linux (Ubuntu 20.04) | Source only: the packaged build needs a newer glibc, use `python3 wmxgj.py` |
 
 ## Download
 
@@ -108,7 +111,7 @@ GitHub Releases also provides `SHA256SUMS.txt`. Put it next to the downloaded fi
 
 ```powershell
 # Windows PowerShell
-Get-FileHash .\wmxgj_Beta0_9.exe -Algorithm SHA256
+Get-FileHash .\wmxgj_1.0.exe -Algorithm SHA256
 ```
 
 ```bash
@@ -122,7 +125,7 @@ Mirror sites may not include the checksum file; use the one from GitHub Releases
 
 ```bash
 pip install -r requirements.txt
-python wmxgj_Beta0_9.py
+python wmxgj.py
 ```
 
 - Requires `tkinter` (standard library), `pystray`, `Pillow` (tray icon; if missing, the app falls back to keyboard shortcuts)
@@ -133,7 +136,7 @@ python wmxgj_Beta0_9.py
 ## Project layout
 
 ```
-wmxgj_Beta0_9.py  Main program: window, menus, tray, single instance, core logic
+wmxgj.py  Main program: window, menus, tray, single instance, core logic
 config.py         Shared constants: version, dark/light palettes, font detection, buttons, centering
 ui_kit.py         Pure Canvas rounded widgets: buttons, sliders, switches, segmented selectors
 dialogs.py        All Toplevel dialogs
@@ -159,6 +162,7 @@ OLD_FILES/        Historical sources and builds (archive only, not used at runti
 
 | Version | Highlights |
 | --- | --- |
+| 1.0 | Stable release: check for updates and auto-replace, per-item number text and number styles (Chinese lowercase / uppercase / digit-by-digit), text after time, countdown chaining (single/multiple loops), toolbox removed, web download reads the latest Release dynamically |
 | Beta 0.9 | Task rules (7 actions), top clock bar, lock mark positions, lock fade, auto-delete after expiry, window presets, dark/light themes, rounded controls, settings.ini, new log names, SHA256 checksums |
 | Beta 0.8 | Fixed “n days later” countdown not decreasing, reset base date, export log, 10s process polling, Linux simple mode and shortcut fallback, font/DPI adaptation, modular split, cross-platform file lock, CI builds |
 | Beta 0.7 | Multi-language UI (zh / en / ja), language switch in settings, expanded changelog, Linux tray title fallback |
