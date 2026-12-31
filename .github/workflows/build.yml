@@ -28,11 +28,11 @@ jobs:
       - name: Build
         run: >
           python -m PyInstaller --noconfirm --clean --onefile --windowed
-          --name wmxgj_Beta0_9
+          --name wmxgj_1.0
           --hidden-import pystray._win32
           --add-data "lang.json;."
           --add-data "pic/image.png;pic"
-          wmxgj_Beta0_9.py
+          wmxgj.py
 
       - uses: actions/upload-artifact@v4
         with:
@@ -62,11 +62,11 @@ jobs:
       - name: Build lite
         run: |
           python3 -m PyInstaller --noconfirm --clean --onefile --windowed \
-            --name wmxgj_Beta0_9-linux-lite-x86_64 \
+            --name wmxgj_1.0-linux-lite-x86_64 \
             --hidden-import pystray._xorg \
             --add-data "lang.json:." \
             --add-data "pic/image.png:pic" \
-            wmxgj_Beta0_9.py
+            wmxgj.py
 
       - name: Install GTK tray dependencies
         run: |
@@ -75,14 +75,14 @@ jobs:
       - name: Build full
         run: |
           python3 -m PyInstaller --noconfirm --clean --onefile --windowed \
-            --name wmxgj_Beta0_9-linux-full-x86_64 \
+            --name wmxgj_1.0-linux-full-x86_64 \
             --hidden-import pystray._appindicator \
             --hidden-import pystray._xorg \
             --hidden-import gi.repository.Gtk \
             --hidden-import gi.repository.AyatanaAppIndicator3 \
             --add-data "lang.json:." \
             --add-data "pic/image.png:pic" \
-            wmxgj_Beta0_9.py
+            wmxgj.py
 
       - uses: actions/upload-artifact@v4
         with:
@@ -119,6 +119,7 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
+          name: 无名小工具 ${{ github.ref_name }}
           body_path: RELEASE_NOTES.md
           files: |
             artifacts/**/*

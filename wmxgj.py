@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-无名小工具  Beta 0.9
+无名小工具  1.0
 Python 3.8+ + tkinter + pystray + Pillow
 """
 
@@ -34,7 +34,8 @@ from dialogs import (
     AboutWindow, TextSettingsWindow, GuideWindow,
 )
 from utils import (
-    app_dir, resource_dir, today, item_remaining,
+    app_dir, resource_dir, today, item_remaining, number_to_text,
+    next_cycle_base,
     enable_dpi_awareness, enable_dwm_shadow, enable_rounded_corners,
     clamp_to_work_area, work_area_for, setup_logging, set_click_through,
     list_running_processes, shutdown_logging, get_log_path,
@@ -713,6 +714,59 @@ class CountdownApp:
             hint.grid(row=row, column=0, columnspan=2, sticky="w")
             self._bind_drag(hint)
 
+    def _remaining_text(self, item, remaining):
+        """Beta 0.9.1：自定义剩余时间文字 + 数字格式 + 时间后附加文字。"""
+        if remaining > 0:
+            number = number_to_text(remaining, item.get("number_style"))
+            custom = str(item.get("count_text") or "").strip()
+            if custom:
+                text = (custom.replace("{days}", number)
+                        .replace("{n}", str(remaining))
+                        .replace("{unit}", self.lang("day_unit")))
+            else:
+                text = f"{number}{self.lang('day_unit')}"
+        elif remaining == 0:
+            text = self.lang("today")
+        else:
+            text = self.lang("expired")
+        return text + str(item.get("time_suffix") or "")
+
+    def _apply_connections(self, t):
+        """Beta 0.9.1：倒计时接续——条目结束后自动重置目标条目，开始新计时。"""
+        items = self.cfg.get("items", [])
+        if not any(it.get("next_id") for it in items):
+            return
+        by_id = {it.get("id"): it for it in items}
+        changed = False
+        for item in list(items):
+            target_id = item.get("next_id")
+            if not target_id or item.get("id") in self._task_locked_items:
+                continue
+            target = by_id.get(target_id)
+            if target is None or target.get("mode") != "days":
+                continue
+            # 接续到其他条目只触发一次；接续自身则是周期循环
+            if target is not item and item.get("next_fired"):
+                continue
+            try:
+                if item_remaining(item, t) >= 0:
+                    continue
+            except Exception:
+                continue
+            if target is item:
+                # 单个循环：按周期推进基准日，保持周期对齐
+                item["base"] = next_cycle_base(item, t)
+            else:
+                # 接续到其他条目：目标从今天重新开始
+                target["base"] = t.isoformat()
+                item["next_fired"] = t.isoformat()
+            target.pop("next_fired", None)
+            LOG.info("倒计时接续：%s → %s", item.get("name"), target.get("name"))
+            changed = True
+        if changed:
+            save_config(self.cfg)
+            self.rebuild_rows()
+
     def refresh(self):
         if self._hidden:
             return
@@ -729,7 +783,7 @@ class CountdownApp:
             # Beta 0.9：到期 N 天后自动删除（所有条目），不再弹窗询问
             gone = set()
             for it in self.cfg.get("items", []):
-                if it.get("id") in self._task_locked_items:
+                if it.get("id") in self._task_locked_items or it.get("next_id"):
                     continue
                 try:
                     if item_remaining(it, t) <= -auto_days:
@@ -748,7 +802,7 @@ class CountdownApp:
             for it in self.cfg.get("items", []):
                 if it.get("mode") != "date" or id(it) in self._purge_declined:
                     continue
-                if it.get("id") in self._task_locked_items:
+                if it.get("id") in self._task_locked_items or it.get("next_id"):
                     continue
                 try:
                     if item_remaining(it, t) < 0:
@@ -785,12 +839,7 @@ class CountdownApp:
                 except tk.TclError:
                     pass
                 continue
-            if r > 0:
-                text = f"{r}{self.lang('day_unit')}"
-            elif r == 0:
-                text = self.lang("today")
-            else:
-                text = self.lang("expired")
+            text = self._remaining_text(item, r)
             color = item.get("timer_color") or default_color_for(r, overrides)
             try:
                 label.configure(text=text, fg=color)
@@ -814,6 +863,7 @@ class CountdownApp:
     def _tick(self):
         try:
             self.clock_label.configure(text=self._clock_text())
+            self._apply_connections(today())
             if not self._hidden:
                 self.refresh()
         except tk.TclError:
@@ -861,6 +911,13 @@ class CountdownApp:
                 item.pop("days", None)
                 item.pop("base", None)
             item["timer_color"] = dlg.result["timer_color"]
+            for key in ("count_text", "time_suffix", "number_style", "next_id"):
+                value = dlg.result.get(key)
+                if value:
+                    item[key] = value
+                else:
+                    item.pop(key, None)
+            item.pop("next_fired", None)
             save_config(self.cfg)
             self.rebuild_rows()
             self.refresh()

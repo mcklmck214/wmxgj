@@ -349,6 +349,101 @@ def item_remaining(item, t=None):
     return (d - t).days
 
 
+# --------------------------------------------------------------------------- #
+# 数字文字格式（Beta 0.9.1：剩余天数自动转中文小写/大写/逐位）
+# --------------------------------------------------------------------------- #
+NUMBER_STYLES = ("default", "cn", "cn_upper", "cn_digit", "cn_digit_upper")
+
+_CN_DIGITS = "零一二三四五六七八九"
+_CN_DIGITS_UPPER = "零壹贰叁肆伍陆柒捌玖"
+_CN_UNITS = ("", "十", "百", "千")
+_CN_UNITS_UPPER = ("", "拾", "佰", "仟")
+_CN_GROUP_UNITS = ("", "万", "亿")
+
+
+def _cn_integer(n, upper=False):
+    """0~99999999 的中文读法；upper=True 用壹贰叁等大写。"""
+    digits = _CN_DIGITS_UPPER if upper else _CN_DIGITS
+    units = _CN_UNITS_UPPER if upper else _CN_UNITS
+    if n == 0:
+        return digits[0]
+    raw = str(n)
+    group_count = (len(raw) + 3) // 4
+    if group_count > len(_CN_GROUP_UNITS):
+        return raw
+    padded = raw.zfill(group_count * 4)
+    out = []
+    started = False
+    for g in range(group_count):
+        chunk = padded[g * 4:(g + 1) * 4]
+        group_value = int(chunk)
+        if group_value == 0:
+            continue
+        part = ""
+        zero = False
+        for i, ch in enumerate(chunk):
+            d = int(ch)
+            if d == 0:
+                if part:
+                    zero = True
+                continue
+            if zero:
+                part += digits[0]
+                zero = False
+            part += digits[d] + units[3 - i]
+        # 最高位组 10~19 读作「十…」而不是「一十…」
+        if not started and part.startswith(digits[1] + units[1]):
+            part = part[len(digits[1]):]
+        # 低位组不足四位补「零」，如 10001 → 一万零一
+        if started and group_value < 1000:
+            part = digits[0] + part
+        out.append(part + _CN_GROUP_UNITS[group_count - 1 - g])
+        started = True
+    return "".join(out)
+
+
+def number_to_text(value, style=None):
+    """按条目设置的数字格式把剩余天数转成显示文字。
+
+    style: default/None 阿拉伯数字；cn 中文小写；cn_upper 中文大写；
+    cn_digit 逐位小写（160 → 一六零）；cn_digit_upper 逐位大写（160 → 壹陆零）。
+    """
+    try:
+        n = max(0, int(value))
+    except (TypeError, ValueError):
+        return str(value)
+    style = style or "default"
+    if style in ("cn_digit", "cn_digit_upper"):
+        digits = _CN_DIGITS_UPPER if style == "cn_digit_upper" else _CN_DIGITS
+        return "".join(digits[int(c)] for c in str(n))
+    if style in ("cn", "cn_upper"):
+        return _cn_integer(n, style == "cn_upper")
+    return str(n)
+
+
+def next_cycle_base(item, t=None):
+    """自循环：把基准日按 days 周期推进到最近一个未结束的周期。
+
+    返回 ISO 日期字符串；days 非正或数据异常时退回今天。
+    """
+    t = t or today()
+    try:
+        days = int(item.get("days", 0))
+    except (TypeError, ValueError):
+        days = 0
+    if days <= 0:
+        return t.isoformat()
+    try:
+        base = date.fromisoformat(item.get("base") or t.isoformat())
+    except ValueError:
+        return t.isoformat()
+    if base + timedelta(days=days) >= t:
+        return base.isoformat()
+    span = (t - base).days
+    cycles = max(1, (span - 1) // days)
+    return (base + timedelta(days=cycles * days)).isoformat()
+
+
 def set_auto_start(enable):
     if sys.platform.startswith("win"):
         try:

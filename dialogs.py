@@ -9,8 +9,10 @@
 """
 
 import os
+import queue
 import sys
 import subprocess
+import threading
 import webbrowser
 from datetime import date, timedelta
 
@@ -25,8 +27,10 @@ from storage import (
     save_config, get_save_dir, set_save_dir, is_portable, set_portable,
     default_config,
 )
+import updater
+
 from config import (
-    UI_FONT, MAX_DAYS, APP_VERSION, AUTHOR_NAME,
+    UI_FONT, MAX_DAYS, APP_VERSION, AUTHOR_NAME, GITHUB_REPO,
     FONT_SIZE_MIN, FONT_SIZE_MAX, FONT_SIZE_DEFAULT,
     CLOCK_SIZE_MIN, CLOCK_SIZE_MAX, CLOCK_SIZE_DEFAULT,
     WINDOW_PRESETS, ALPHA_MIN, ALPHA_DEFAULT, LOCK_FADE_MIN,
@@ -293,13 +297,58 @@ class TimeItemDialog(tk.Toplevel):
         self.date_entry.grid(row=3, column=1, columnspan=2, sticky="ew",
                              padx=(8, 0), pady=4)
 
+        # Beta 0.9.1：自定义剩余时间文字与时间后附加文字
+        tk.Label(body, text=self.app.lang("count_text"), bg=BG_PANEL, fg=FG_MAIN,
+                 font=(UI_FONT, 10)).grid(row=4, column=0, sticky="w", pady=(10, 0))
+        self.count_text_var = tk.StringVar(value=item.get("count_text") or "")
+        tk.Entry(body, textvariable=self.count_text_var, bg=ENTRY_BG, fg=FG_MAIN,
+                 insertbackground=FG_MAIN, relief="flat",
+                 font=(UI_FONT, 10)).grid(
+            row=4, column=1, columnspan=2, sticky="ew", padx=(8, 0), pady=(10, 0))
+        tk.Label(body, text=self.app.lang("count_text_hint"), bg=BG_PANEL,
+                 fg=FG_SUB, font=(UI_FONT, 9), anchor="w").grid(
+            row=5, column=1, columnspan=2, sticky="w", padx=(8, 0))
+
+        # Beta 0.9.1：数字格式（天数自动转中文小写/大写/逐位）
+        tk.Label(body, text=self.app.lang("number_style"), bg=BG_PANEL, fg=FG_MAIN,
+                 font=(UI_FONT, 10)).grid(row=6, column=0, sticky="w", pady=(8, 0))
+        self.style_options = [
+            ("default", self.app.lang("num_style_default")),
+            ("cn", self.app.lang("num_style_cn")),
+            ("cn_upper", self.app.lang("num_style_cn_upper")),
+            ("cn_digit", self.app.lang("num_style_digit")),
+            ("cn_digit_upper", self.app.lang("num_style_digit_upper")),
+        ]
+        labels = [label for _value, label in self.style_options]
+        current = item.get("number_style") or "default"
+        current_label = next(
+            (label for value, label in self.style_options if value == current),
+            labels[0])
+        self.number_style_var = tk.StringVar(value=current_label)
+        self.style_box = ttk.Combobox(
+            body, textvariable=self.number_style_var, values=labels,
+            state="readonly", width=24, font=(UI_FONT, 9))
+        self.style_box.grid(row=6, column=1, columnspan=2, sticky="w",
+                            padx=(8, 0), pady=(8, 0))
+
+        tk.Label(body, text=self.app.lang("time_suffix"), bg=BG_PANEL, fg=FG_MAIN,
+                 font=(UI_FONT, 10)).grid(row=7, column=0, sticky="w", pady=(8, 0))
+        self.time_suffix_var = tk.StringVar(value=item.get("time_suffix") or "")
+        tk.Entry(body, textvariable=self.time_suffix_var, bg=ENTRY_BG, fg=FG_MAIN,
+                 insertbackground=FG_MAIN, relief="flat",
+                 font=(UI_FONT, 10)).grid(
+            row=7, column=1, columnspan=2, sticky="ew", padx=(8, 0), pady=(8, 0))
+        tk.Label(body, text=self.app.lang("time_suffix_hint"), bg=BG_PANEL,
+                 fg=FG_SUB, font=(UI_FONT, 9), anchor="w").grid(
+            row=8, column=1, columnspan=2, sticky="w", padx=(8, 0), pady=(0, 8))
+
         tk.Label(body, text=self.app.lang("color"), bg=BG_PANEL, fg=FG_MAIN,
-                 font=(UI_FONT, 10)).grid(row=4, column=0, sticky="w", pady=(10, 4))
+                 font=(UI_FONT, 10)).grid(row=9, column=0, sticky="w", pady=4)
         self.color_choice = tk.StringVar(
             value="custom" if item.get("timer_color") else "default")
         cf = tk.Frame(body, bg=BG_PANEL)
-        cf.grid(row=4, column=1, columnspan=2, sticky="w",
-                padx=(8, 0), pady=(10, 4))
+        cf.grid(row=9, column=1, columnspan=2, sticky="w",
+                padx=(8, 0), pady=4)
         SegmentedControl(
             cf,
             options=[(self.app.lang("default"), "default"),
@@ -307,10 +356,39 @@ class TimeItemDialog(tk.Toplevel):
             variable=self.color_choice,
         ).pack(side="left")
         make_button(body, self.app.lang("pick_color_btn"), self._pick_color).grid(
-            row=5, column=1, sticky="w", padx=(8, 0), pady=(0, 10))
+            row=10, column=1, sticky="w", padx=(8, 0), pady=(0, 10))
+
+        # Beta 0.9.1：倒计时接续（结束后自动重置目标条目）
+        tk.Label(body, text=self.app.lang("connect_next"), bg=BG_PANEL, fg=FG_MAIN,
+                 font=(UI_FONT, 10)).grid(row=11, column=0, sticky="w", pady=(10, 0))
+        self.connect_options = [("", self.app.lang("connect_none"))]
+        cfg_items = (getattr(self.app, "cfg", None) or {}).get("items", [])
+        for other in cfg_items:
+            if other is item or other.get("id") == item.get("id"):
+                if item.get("mode") == "days":
+                    self.connect_options.append(
+                        (item.get("id"), self.app.lang("connect_self")))
+            elif other.get("mode") == "days" and other.get("id"):
+                self.connect_options.append(
+                    (other["id"], other.get("name") or other["id"]))
+        current_id = item.get("next_id") or ""
+        current_index = 0
+        for index, (target_id, _label) in enumerate(self.connect_options):
+            if target_id == current_id:
+                current_index = index
+                break
+        self.connect_box = ttk.Combobox(
+            body, values=[label for _id, label in self.connect_options],
+            state="readonly", width=24, font=(UI_FONT, 9))
+        self.connect_box.current(current_index)
+        self.connect_box.grid(row=11, column=1, columnspan=2, sticky="w",
+                              padx=(8, 0), pady=(10, 0))
+        tk.Label(body, text=self.app.lang("connect_hint"), bg=BG_PANEL,
+                 fg=FG_SUB, font=(UI_FONT, 9), anchor="w").grid(
+            row=12, column=1, columnspan=2, sticky="w", padx=(8, 0), pady=(0, 8))
 
         btns = tk.Frame(body, bg=BG_PANEL)
-        btns.grid(row=6, column=0, columnspan=3, sticky="ew", pady=(8, 0))
+        btns.grid(row=13, column=0, columnspan=3, sticky="ew", pady=(8, 0))
         make_button(btns, self.app.lang("delete"), self._delete).pack(side="left")
         self.reset_btn = make_button(btns, self.app.lang("reset_base_today"),
                                      self._reset_base)
@@ -368,6 +446,7 @@ class TimeItemDialog(tk.Toplevel):
             self.item["days"] = n
 
         self.item["base"] = today().isoformat()
+        self.item.pop("next_fired", None)
         save_config(self.app.cfg)
 
         # 关键：必须调用 rebuild_rows 才能重新排序并强制刷新界面
@@ -407,6 +486,17 @@ class TimeItemDialog(tk.Toplevel):
             data = {"mode": "date", "date": d.isoformat()}
         data["timer_color"] = (self.custom_color
                                if self.color_choice.get() == "custom" else None)
+        data["count_text"] = self.count_text_var.get().strip() or None
+        data["time_suffix"] = self.time_suffix_var.get().strip() or None
+        style_label = self.number_style_var.get()
+        style = next(
+            (value for value, label in self.style_options if label == style_label),
+            "default")
+        data["number_style"] = None if style == "default" else style
+        connect_index = self.connect_box.current()
+        data["next_id"] = (
+            self.connect_options[connect_index][0]
+            if 0 <= connect_index < len(self.connect_options) else None) or None
         self.result = data
         self.destroy()
 
@@ -855,7 +945,8 @@ class DefaultSettingsWindow(tk.Toplevel):
             value="on" if app.cfg.get("show_clock", True) else "off")
         cf = tk.Frame(body, bg=BG_PANEL)
         cf.grid(row=1, column=1, sticky="w", padx=(8, 0), pady=4)
-        SlideSwitch(cf, variable=self.clock_show_var).pack(side="left")
+        SlideSwitch(cf, variable=self.clock_show_var,
+                    command=lambda _v: self._update_clock_state()).pack(side="left")
 
         # 顶部时间字号
         tk.Label(body, text=self.app.lang("clock_size"), bg=BG_PANEL, fg=FG_MAIN,
@@ -863,12 +954,13 @@ class DefaultSettingsWindow(tk.Toplevel):
         self.clock_size_var = tk.IntVar(
             value=max(CLOCK_SIZE_MIN,
                       min(CLOCK_SIZE_MAX, int(app.cfg.get("clock_size", CLOCK_SIZE_DEFAULT)))))
-        tk.Spinbox(
+        self.clock_size_spin = tk.Spinbox(
             body, from_=CLOCK_SIZE_MIN, to=CLOCK_SIZE_MAX,
             textvariable=self.clock_size_var, width=5,
             bg=ENTRY_BG, fg=FG_MAIN, buttonbackground=BTN_BG,
             insertbackground=FG_MAIN, relief="flat", font=(UI_FONT, 10),
-        ).grid(row=2, column=1, sticky="w", padx=(8, 0), pady=4)
+        )
+        self.clock_size_spin.grid(row=2, column=1, sticky="w", padx=(8, 0), pady=4)
 
         # 文字颜色
         self.text_choice = tk.StringVar(
@@ -888,9 +980,10 @@ class DefaultSettingsWindow(tk.Toplevel):
         self.time_choice = tk.StringVar(
             value="custom" if app.cfg.get("time_color") else "default")
         self.time_color = app.cfg.get("time_color")
-        self._color_row(body, 5, self.app.lang("time_color"), self.time_choice,
-                        lambda: self.time_color,
-                        lambda c: setattr(self, "time_color", c))
+        self.time_color_row = self._color_row(
+            body, 5, self.app.lang("time_color"), self.time_choice,
+            lambda: self.time_color,
+            lambda c: setattr(self, "time_color", c))
 
         # 菜单文字颜色
         self.menu_choice = tk.StringVar(
@@ -907,6 +1000,7 @@ class DefaultSettingsWindow(tk.Toplevel):
 
         self.bind("<Escape>", lambda e: self._cancel())
         self.protocol("WM_DELETE_WINDOW", self._cancel)
+        self._update_clock_state()
 
         center_window(self, parent)
         self.update_idletasks()
@@ -920,16 +1014,18 @@ class DefaultSettingsWindow(tk.Toplevel):
         self.wait_window(self)
 
     def _color_row(self, body, row, label, choice_var, getter, setter):
-        tk.Label(body, text=label, bg=BG_PANEL, fg=FG_MAIN,
-                 font=(UI_FONT, 10)).grid(row=row, column=0, sticky="w", pady=4)
+        label_widget = tk.Label(body, text=label, bg=BG_PANEL, fg=FG_MAIN,
+                                font=(UI_FONT, 10))
+        label_widget.grid(row=row, column=0, sticky="w", pady=4)
         rf = tk.Frame(body, bg=BG_PANEL)
         rf.grid(row=row, column=1, sticky="w", padx=(8, 0), pady=4)
-        SegmentedControl(
+        seg = SegmentedControl(
             rf,
             options=[(self.app.lang("default"), "default"),
                      (self.app.lang("custom"), "custom")],
             variable=choice_var,
-        ).pack(side="left", padx=(0, 8))
+        )
+        seg.pack(side="left", padx=(0, 8))
 
         def pick():
             dlg = PickColorDialog(
@@ -944,7 +1040,27 @@ class DefaultSettingsWindow(tk.Toplevel):
                 self.app.cfg["alpha"] = round(alpha, 2)
                 self.app._apply_bg_and_alpha()
 
-        make_button(rf, self.app.lang("pick_color_btn"), pick).pack(side="left")
+        pick_btn = make_button(rf, self.app.lang("pick_color_btn"), pick)
+        pick_btn.pack(side="left")
+        return {"label": label_widget, "seg": seg, "button": pick_btn}
+
+    def _set_row_enabled(self, row, enabled):
+        """关系型联动：前置未开启时把依赖项变灰。"""
+        state = "normal" if enabled else "disabled"
+        try:
+            row["label"].configure(fg=FG_MAIN if enabled else FG_SUB)
+            row["seg"].configure(state=state)
+            row["button"].configure(state=state)
+        except tk.TclError:
+            pass
+
+    def _update_clock_state(self):
+        on = self.clock_show_var.get() == "on"
+        try:
+            self.clock_size_spin.configure(state="normal" if on else "disabled")
+        except tk.TclError:
+            pass
+        self._set_row_enabled(self.time_color_row, on)
 
     def _open_timer_colors(self):
         dlg = TimerColorsDialog(self, self.app)
@@ -1161,6 +1277,10 @@ class AboutWindow(tk.Toplevel):
         super().__init__(parent)
         self.app = app
         self._seq = 0
+        self._update_queue = queue.Queue()
+        self._update_busy = False
+        self._update_cancel = threading.Event()
+        self._update_path = None
 
         self.title(self.app.lang("about"))
         self.configure(bg=BG_PANEL)
@@ -1195,14 +1315,220 @@ class AboutWindow(tk.Toplevel):
         make_button(bottom, self.app.lang("close"), self.destroy, primary=True).pack(side="right")
         make_button(bottom, self.app.lang("export_log"), self._export_log).pack(
             side="right", padx=(0, 8))
+        self.update_btn = make_button(
+            bottom, self.app.lang("check_update"), self._check_update)
+        self.update_btn.pack(side="right", padx=(0, 8))
 
         self.bind("<Escape>", lambda e: self.destroy())
-        self.protocol("WM_DELETE_WINDOW", self.destroy)
+        self.protocol("WM_DELETE_WINDOW", self._on_close)
 
         center_window(self, parent)
+        self.after(100, self._poll_update_queue)
 
     def _export_log(self):
         self.app.export_log(parent=self)
+
+    def _on_close(self):
+        self._update_cancel.set()
+        self.destroy()
+
+    # ------------------------------------------------------------------ #
+    # 检查更新（Beta 0.9.1）
+    # ------------------------------------------------------------------ #
+    def _check_update(self):
+        if self._update_busy:
+            return
+        self._update_busy = True
+        self.update_btn.configure(state="disabled")
+        self.status.configure(text=self.app.lang("checking_update"))
+        threading.Thread(target=self._check_update_worker, daemon=True).start()
+
+    def _check_update_worker(self):
+        try:
+            release = updater.fetch_latest(GITHUB_REPO)
+        except Exception as exc:
+            self._update_queue.put(("check_error", str(exc)))
+            return
+        version = release.get("tag_name") or release.get("name") or ""
+        if not updater.is_newer(version, APP_VERSION):
+            self._update_queue.put(("latest", version or APP_VERSION))
+            return
+        prefer_lite = "linux-lite" in os.path.basename(sys.executable).lower()
+        asset = updater.pick_asset(release, prefer_lite=prefer_lite)
+        self._update_queue.put(
+            ("available", version, asset, release.get("html_url") or GITHUB_URL))
+
+    def _poll_update_queue(self):
+        try:
+            if not self.winfo_exists():
+                return
+        except tk.TclError:
+            return
+        try:
+            while True:
+                self._handle_update_event(self._update_queue.get_nowait())
+        except queue.Empty:
+            pass
+        try:
+            self.after(120, self._poll_update_queue)
+        except tk.TclError:
+            pass
+
+    def _reset_update_button(self):
+        self._update_busy = False
+        try:
+            self.update_btn.configure(state="normal")
+        except tk.TclError:
+            pass
+
+    def _handle_update_event(self, event):
+        kind = event[0]
+        if kind == "check_error":
+            self._reset_update_button()
+            message = self.app.lang("update_check_failed")
+            self.status.configure(text=message)
+            messagebox.showwarning(
+                self.app.lang("check_update"), message, parent=self)
+        elif kind == "latest":
+            self._reset_update_button()
+            self.status.configure(
+                text=self.app.lang("update_latest", version=event[1]))
+        elif kind == "available":
+            self._reset_update_button()
+            version, asset, release_url = event[1], event[2], event[3]
+            if asset is None:
+                messagebox.showinfo(
+                    self.app.lang("check_update"),
+                    self.app.lang("update_no_asset"), parent=self)
+                try:
+                    webbrowser.open(release_url)
+                except Exception:
+                    pass
+                return
+            if messagebox.askyesno(
+                    self.app.lang("update_found_title"),
+                    self.app.lang("update_available", version=version),
+                    parent=self):
+                self._start_download(asset)
+            else:
+                self.status.configure(text="")
+        elif kind == "progress":
+            done, total = event[1], event[2]
+            if total > 0:
+                percent = max(0, min(100, int(done * 100 / total)))
+                text = self.app.lang("update_downloading", percent=percent)
+            else:
+                text = self.app.lang(
+                    "update_downloading_bytes", done=updater.format_bytes(done))
+            self.status.configure(text=text)
+        elif kind == "download_error":
+            self._reset_update_button()
+            message = self.app.lang("update_download_failed", error=event[1])
+            self.status.configure(text=message)
+            messagebox.showwarning(
+                self.app.lang("check_update"), message, parent=self)
+        elif kind == "downloaded":
+            self._reset_update_button()
+            path = event[1]
+            self._update_path = path
+            self.status.configure(text=self.app.lang("update_saved", path=path))
+            if not getattr(sys, "frozen", False):
+                messagebox.showinfo(
+                    self.app.lang("check_update"),
+                    self.app.lang("update_source_mode", path=path),
+                    parent=self)
+                return
+            if not messagebox.askyesno(
+                    self.app.lang("check_update"),
+                    self.app.lang("update_ready"), parent=self):
+                messagebox.showinfo(
+                    self.app.lang("check_update"),
+                    self.app.lang("update_saved", path=path), parent=self)
+                return
+            self._install_update(path)
+
+    def _start_download(self, asset):
+        self._update_busy = True
+        self.update_btn.configure(state="disabled")
+        self._update_cancel.clear()
+        try:
+            folder = updater.update_folder()
+        except updater.UpdateError as exc:
+            self._reset_update_button()
+            messagebox.showwarning(
+                self.app.lang("check_update"),
+                self.app.lang("update_download_failed", error=str(exc)),
+                parent=self)
+            return
+        name = os.path.basename(asset.get("name") or "wmxgj_update.bin")
+        path = os.path.join(folder, name)
+        self.status.configure(text=self.app.lang("update_downloading", percent=0))
+        threading.Thread(
+            target=self._download_worker,
+            args=(asset.get("browser_download_url"), path),
+            daemon=True,
+        ).start()
+
+    def _download_worker(self, url, path):
+        try:
+            if not url:
+                raise updater.UpdateError("empty download url")
+            updater.download_asset(
+                url, path,
+                progress=lambda done, total: self._update_queue.put(
+                    ("progress", done, total)),
+                cancel=self._update_cancel,
+            )
+            self._update_queue.put(("downloaded", path))
+        except Exception as exc:
+            self._update_queue.put(("download_error", str(exc)))
+
+    def _install_update(self, path):
+        if not getattr(sys, "frozen", False):
+            messagebox.showinfo(
+                self.app.lang("check_update"),
+                self.app.lang("update_source_mode", path=path), parent=self)
+            return
+        target = os.path.abspath(sys.executable)
+        if sys.platform.startswith("win"):
+            if not os.access(os.path.dirname(target), os.W_OK):
+                messagebox.showwarning(
+                    self.app.lang("check_update"),
+                    self.app.lang("update_need_write", path=path), parent=self)
+                return
+            try:
+                updater.schedule_windows_replace(path, target)
+            except updater.UpdateError as exc:
+                messagebox.showwarning(
+                    self.app.lang("check_update"),
+                    self.app.lang("update_install_failed", error=str(exc)),
+                    parent=self)
+                return
+            self.status.configure(text=self.app.lang("update_restarting"))
+            self.update()
+            self.app.quit_app("更新")
+        elif sys.platform.startswith("linux"):
+            try:
+                updater.replace_linux(path, target)
+            except updater.UpdateError as exc:
+                messagebox.showwarning(
+                    self.app.lang("check_update"),
+                    self.app.lang("update_install_failed", error=str(exc)),
+                    parent=self)
+                return
+            self.status.configure(text=self.app.lang("update_restarting"))
+            self.update()
+            try:
+                os.execv(target, [target] + sys.argv[1:])
+            except OSError as exc:
+                messagebox.showwarning(
+                    self.app.lang("check_update"),
+                    self.app.lang("update_install_failed", error=str(exc)),
+                    parent=self)
+        else:
+            messagebox.showinfo(
+                self.app.lang("check_update"),
+                self.app.lang("update_no_asset"), parent=self)
 
     def _configure_tags(self):
         t = self.text
@@ -1968,8 +2294,10 @@ class SettingsWindow(tk.Toplevel):
                  wraplength=360).pack(anchor="w", pady=(0, 3))
 
         # 边颜色 / 底板颜色（Beta 0.5）：选色即生效即保存
-        self._add_color_row(body, self.app.lang("edge_color"), "edge_color", GLASS_EDGE)
-        self._add_color_row(body, self.app.lang("plate_color"), "plate_color", BG_DARK)
+        self.edge_color_row = self._add_color_row(
+            body, self.app.lang("edge_color"), "edge_color", GLASS_EDGE)
+        self.plate_color_row = self._add_color_row(
+            body, self.app.lang("plate_color"), "plate_color", BG_DARK)
 
         make_button(body, self.app.lang("text_settings"), self._open_text_settings).pack(
             fill="x", pady=3)
@@ -1985,7 +2313,9 @@ class SettingsWindow(tk.Toplevel):
             row3, text=get_save_dir(), bg=BG_PANEL, fg=FG_SUB,
             font=(UI_FONT, 9), anchor="w", wraplength=220, justify="left")
         self.save_dir_label.pack(side="left", fill="x", expand=True, padx=(6, 6))
-        make_button(row3, self.app.lang("choose_folder"), self._choose_save_dir).pack(side="right")
+        self.save_dir_btn = make_button(
+            row3, self.app.lang("choose_folder"), self._choose_save_dir)
+        self.save_dir_btn.pack(side="right")
 
         make_button(body, self.app.lang("about"), self._open_about).pack(fill="x", pady=3)
         make_button(body, self.app.lang("clear_all"), self._clear_all).pack(fill="x", pady=3)
@@ -1996,7 +2326,18 @@ class SettingsWindow(tk.Toplevel):
         make_button(btns, self.app.lang("done"), self._done, primary=True).pack(side="right")
         make_button(btns, self.app.lang("cancel"), self._cancel).pack(side="right", padx=(0, 8))
 
+        self._update_style_state()
+        self._update_portable_state()
         self.bind("<Escape>", lambda e: self._cancel())
+
+    def _update_portable_state(self):
+        """便携模式下存档目录固定为程序目录，选择文件夹变灰。"""
+        on = self.portable_var.get() == "on"
+        try:
+            self.save_dir_btn.configure(state="disabled" if on else "normal")
+            self.save_dir_label.configure(fg=FG_SUB if on else FG_MAIN)
+        except tk.TclError:
+            pass
 
     def _apply_topmost(self):
         self.app.cfg["topmost"] = (self.topmost_var.get() == "on")
@@ -2021,12 +2362,14 @@ class SettingsWindow(tk.Toplevel):
             self.portable_var.set("on" if is_portable() else "off")
             messagebox.showwarning(self.app.lang("prompt"),
                                    self.app.lang("portable_switch_failed", exc=exc), parent=self)
+            self._update_portable_state()
             return
         save_config(self.app.cfg)
         try:
             self.save_dir_label.configure(text=new_dir)
         except tk.TclError:
             pass
+        self._update_portable_state()
 
     def _apply_theme(self):
         theme = "dark" if self.theme_var.get() == "on" else "light"
@@ -2062,6 +2405,7 @@ class SettingsWindow(tk.Toplevel):
         save_config(self.app.cfg)
         self.app._apply_bg_and_alpha()
         self.app._apply_dwm_shadow()
+        self._update_style_state()
 
     def _apply_linux_simple(self):
         self.app.cfg["linux_simple_plate"] = (self.linux_simple_var.get() == "solid")
@@ -2085,8 +2429,9 @@ class SettingsWindow(tk.Toplevel):
     def _add_color_row(self, body, label, key, default):
         row = tk.Frame(body, bg=BG_PANEL)
         row.pack(fill="x", pady=3)
-        tk.Label(row, text=label, bg=BG_PANEL, fg=FG_MAIN,
-                 font=(UI_FONT, 10), anchor="w").pack(side="left")
+        label_widget = tk.Label(row, text=label, bg=BG_PANEL, fg=FG_MAIN,
+                                font=(UI_FONT, 10), anchor="w")
+        label_widget.pack(side="left")
         swatch = tk.Label(row, bg=self.app.cfg.get(key) or default, width=3,
                           relief="flat", bd=1, highlightthickness=1,
                           highlightbackground=FG_SUB)
@@ -2110,8 +2455,30 @@ class SettingsWindow(tk.Toplevel):
             swatch.configure(bg=default)
             self.app._apply_bg_and_alpha()
 
-        make_button(row, self.app.lang("pick"), pick).pack(side="left", padx=(0, 4))
-        make_button(row, self.app.lang("default"), reset).pack(side="left")
+        pick_btn = make_button(row, self.app.lang("pick"), pick)
+        pick_btn.pack(side="left", padx=(0, 4))
+        reset_btn = make_button(row, self.app.lang("default"), reset)
+        reset_btn.pack(side="left")
+        return {"label": label_widget, "swatch": swatch,
+                "buttons": (pick_btn, reset_btn)}
+
+    def _set_color_row_enabled(self, row, enabled):
+        """关系型联动：窗口样式未使用该颜色时变灰。"""
+        state = "normal" if enabled else "disabled"
+        try:
+            row["label"].configure(fg=FG_MAIN if enabled else FG_SUB)
+            for button in row["buttons"]:
+                button.configure(state=state)
+            row["swatch"].configure(
+                highlightbackground=FG_SUB if enabled else BG_PANEL)
+        except tk.TclError:
+            pass
+
+    def _update_style_state(self):
+        style = self.win_style_var.get()
+        self._set_color_row_enabled(self.edge_color_row, style != "none")
+        self._set_color_row_enabled(self.plate_color_row,
+                                    style == "edge_plate")
 
     def _open_text_settings(self):
         self.app.open_text_settings()
