@@ -103,7 +103,7 @@ On Linux there is no `-transparentcolor` keying; the window is shown with a tran
 | EdgeCOS | <https://user.edgecos.com/s/NCxRhxJx> | none |
 | 123 Pan | <https://1845990486.share.123pan.cn/123pan/APOqTd-sZLFh> | none |
 | Quark Pan | <https://pan.quark.cn/s/a979bc4c2900?pwd=nbM1> | `nbM1` |
-| Baidu Pan | <https://pan.baidu.com/s/1vuZrvnPnc2VFf7GtPIIeGQ?pwd=stbw> | `stbw` |
+| Baidu Pan | <https://pan.baidu.com/s/1L42xXh0UW7p9AR2jp8fcqg?pwd=stbw> | `stbw` |
 
 ### SHA256 verification
 
