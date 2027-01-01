@@ -16,11 +16,11 @@
 <meta property="og:title" content="无名小工具 · 桌面倒计时 1.0">
 <meta property="og:description" content="把重要的日子，留在桌面最显眼的位置。单文件、免安装、完全离线的桌面倒计时。">
 <meta property="og:url" content="https://mcklmck214.github.io/wmxgj/">
-<meta property="og:image" content="https://mcklmck214.github.io/wmxgj/screenshots/v09/main.png">
+<meta property="og:image" content="https://mcklmck214.github.io/wmxgj/screenshots/main-window.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="无名小工具 · 桌面倒计时 1.0">
 <meta name="twitter:description" content="把重要的日子，留在桌面最显眼的位置。">
-<meta name="twitter:image" content="https://mcklmck214.github.io/wmxgj/screenshots/v09/main.png">
+<meta name="twitter:image" content="https://mcklmck214.github.io/wmxgj/screenshots/main-window.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -422,6 +422,19 @@ button{font:inherit;color:inherit}
 .download-meta{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:22px;color:var(--muted-2);font-size:12.5px}
 .download-meta a{color:#a9cfe2;border-bottom:1px solid rgba(169,207,226,.25);transition:color .2s,border-color .2s}
 .download-meta a:hover{color:#dff6ff;border-color:rgba(223,246,255,.5)}
+.mirrors{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:26px}
+.mirrors-label{font-size:10.5px;letter-spacing:.2em;color:var(--muted-2);font-weight:700;margin-right:4px}
+.mirrors a{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 13px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(255,255,255,.03);font-size:12.5px;color:#c8dae8;
+  transition:border-color .2s,background .2s,color .2s;
+}
+.mirrors a:hover{border-color:var(--line-strong);background:rgba(255,255,255,.06);color:var(--text)}
+.mirrors em{
+  font-style:normal;font-family:var(--mono);font-size:10.5px;color:#a9e6ff;
+  background:rgba(79,195,247,.13);border-radius:6px;padding:2px 6px;
+}
 .checksum{
   margin-top:26px;border:1px solid var(--line);border-radius:16px;
   padding:20px 22px;background:rgba(8,13,19,.55);
@@ -581,7 +594,7 @@ button{font:inherit;color:inherit}
             <i></i><i></i><i></i><span>DESKTOP</span>
           </div>
           <div class="desktop-body">
-            <img class="widget-shot" src="screenshots/v09/main.png" width="440" height="339" alt="无名小工具主窗口，显示元旦 26 天、项目上线 45 天、春节 62 天">
+            <img class="widget-shot" src="screenshots/main-window.png" width="440" height="489" alt="无名小工具主窗口，深色底板，顶部时间栏与元旦、项目上线、弟弟生日、期末考试、毕业答辩、三十岁生日六条倒计时分档配色">
             <div class="float-chip chip-a"><span class="dot"></span>任务规则已启用</div>
             <div class="float-chip chip-b">顶部时间 · 独立调色</div>
           </div>
@@ -727,19 +740,19 @@ button{font:inherit;color:inherit}
         </div>
         <div class="stage">
           <figure class="shot-panel is-active" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings">
-            <img src="screenshots/v09/settings.png" width="466" height="973" loading="lazy" alt="1.0 设置窗口：深色模式、锁标位置、锁定虚化、到期自动删除等选项">
+            <img src="screenshots/settings.png" width="504" height="979" loading="lazy" alt="1.0 设置窗口：深色模式、锁标位置、锁定虚化、到期自动删除等选项">
             <figcaption>设置 · 深色模式 / 锁标位置 / 锁定虚化 / 到期自动删除</figcaption>
           </figure>
           <figure class="shot-panel" id="panel-task" role="tabpanel" aria-labelledby="tab-task" hidden>
-            <img src="screenshots/v09/task.png" width="796" height="1088" loading="lazy" alt="1.0 任务设置窗口：规则列表、作用条目、七种执行动作与程序名单">
+            <img src="screenshots/task-settings.png" width="794" height="1120" loading="lazy" alt="1.0 任务设置窗口：规则列表、作用条目、七种执行动作与程序名单">
             <figcaption>任务规则 · 指定程序运行时执行隐藏 / 显示 / 锁定 / 移动 / 虚化 / 退出</figcaption>
           </figure>
           <figure class="shot-panel" id="panel-main" role="tabpanel" aria-labelledby="tab-main" hidden>
-            <img src="screenshots/v09/main.png" width="440" height="339" loading="lazy" alt="1.0 主窗口：顶部时间与元旦、项目上线、春节三个倒计时">
+            <img src="screenshots/main-window.png" width="539" height="599" loading="lazy" alt="1.0 主窗口：顶部时间栏与六条倒计时，按剩余天数分档配色">
             <figcaption>主窗口 · 顶部时间栏与多条倒计时自动排序</figcaption>
           </figure>
           <figure class="shot-panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about" hidden>
-            <img src="screenshots/v09/about.png" width="922" height="945" loading="lazy" alt="1.0 关于窗口：版本、更新日志、作者、爱发电与反馈群">
+            <img src="screenshots/about.png" width="920" height="977" loading="lazy" alt="1.0 关于窗口：版本、更新日志、作者、爱发电与反馈群">
             <figcaption>关于 · 更新日志、作者、爱发电与反馈入口</figcaption>
           </figure>
         </div>
@@ -783,6 +796,15 @@ button{font:inherit;color:inherit}
         <a data-release-link href="https://github.com/mcklmck214/wmxgj/releases/latest" target="_blank" rel="noopener">查看完整 Release</a>
         <a data-asset="sums" href="https://github.com/mcklmck214/wmxgj/releases/download/v1.0/SHA256SUMS.txt" target="_blank" rel="noopener">下载 SHA256SUMS.txt</a>
         <span>Linux 包在 Ubuntu 20.04 容器中构建，兼容较老 glibc</span>
+      </div>
+
+      <div class="mirrors reveal">
+        <span class="mirrors-label">网盘镜像</span>
+        <a href="https://wwbjl.lanzout.com/b01i6adbab" target="_blank" rel="noopener">蓝奏云 <em>stbw</em></a>
+        <a href="https://user.edgecos.com/s/NCxRhxJx" target="_blank" rel="noopener">EdgeCOS</a>
+        <a href="https://1845990486.share.123pan.cn/123pan/APOqTd-sZLFh" target="_blank" rel="noopener">123 云盘</a>
+        <a href="https://pan.quark.cn/s/a979bc4c2900?pwd=nbM1" target="_blank" rel="noopener">夸克网盘 <em>nbM1</em></a>
+        <a href="https://pan.baidu.com/s/1L42xXh0UW7p9AR2jp8fcqg?pwd=stbw" target="_blank" rel="noopener">百度网盘 <em>stbw</em></a>
       </div>
 
       <div class="checksum reveal">

@@ -125,11 +125,11 @@ Linux 下没有 `-transparentcolor` 抠底，窗口以半透明深色底板呈�
 | 渠道 | 链接 | 提取码 |
 | --- | --- | --- |
 | GitHub Releases（推荐） | <https://github.com/mcklmck214/wmxgj/releases> | 无需 |
-| 蓝奏云 | <https://wwbjl.lanzout.com/b01i60gmid> | `stbw` |
+| 蓝奏云 | <https://wwbjl.lanzout.com/b01i6adbab> | `stbw` |
 | EdgeCOS 边缘云 | <https://user.edgecos.com/s/NCxRhxJx> | 无需 |
 | 123 云盘 | <https://1845990486.share.123pan.cn/123pan/APOqTd-sZLFh> | 无需 |
 | 夸克网盘 | <https://pan.quark.cn/s/a979bc4c2900?pwd=nbM1> | `nbM1` |
-| 百度网盘 | <https://pan.baidu.com/s/1vuZrvnPnc2VFf7GtPIIeGQ?pwd=stbw> | `stbw` |
+| 百度网盘 | <https://pan.baidu.com/s/1L42xXh0UW7p9AR2jp8fcqg?pwd=stbw> | `stbw` |
 
 ### SHA256 校验
 

@@ -99,11 +99,11 @@ Linux では `-transparentcolor` による背景抜きができないため、�
 | チャネル | リンク | コード |
 | --- | --- | --- |
 | GitHub Releases（推奨） | <https://github.com/mcklmck214/wmxgj/releases> | 不要 |
-| 藍奏雲 | <https://wwbjl.lanzout.com/b01i60gmid> | `stbw` |
+| 藍奏雲 | <https://wwbjl.lanzout.com/b01i6adbab> | `stbw` |
 | EdgeCOS | <https://user.edgecos.com/s/NCxRhxJx> | 不要 |
 | 123 パン | <https://1845990486.share.123pan.cn/123pan/APOqTd-sZLFh> | 不要 |
 | Quark パン | <https://pan.quark.cn/s/a979bc4c2900?pwd=nbM1> | `nbM1` |
-| Baidu パン | <https://pan.baidu.com/s/1vuZrvnPnc2VFf7GtPIIeGQ?pwd=stbw> | `stbw` |
+| Baidu パン | <https://pan.baidu.com/s/1L42xXh0UW7p9AR2jp8fcqg?pwd=stbw> | `stbw` |
 
 ### SHA256 検証
 
