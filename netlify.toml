@@ -1,0 +1,6 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# 网站是 docs/ 下的纯静态页面，无需构建命令。
+# publish 必须是目录，不能写成 docs/index.html 这样的文件路径。
+[build]
+  publish = "docs"
